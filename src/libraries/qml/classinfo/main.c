@@ -1,5 +1,5 @@
 // This example needs to be built similar to the following command:
-// zig build classinfo -Dqtprivate-paths={"/usr/include/x86_64-linux-gnu/qt6/QtCore/6.8.2","/usr/include/x86_64-linux-gnu/qt6/QtCore/6.8.2/QtCore/private"}
+// zig build classinfo -Dqtprivate-paths="/usr/include/x86_64-linux-gnu/qt6/QtCore/6.8.2" -Dqtprivate-paths="/usr/include/x86_64-linux-gnu/qt6/QtCore/6.8.2/QtCore/private"
 
 #include <libqt6c.h>
 
@@ -43,21 +43,21 @@ void append_to_default(void* object, void* child) {
     const char* old = q_variant_to_string(current);
     const char* name = q_object_object_name(child);
 
-    size_t old_len = (old == NULL) ? 0 : strlen(old);
-    size_t name_len = strlen(name);
-
-    char* maybe_name = (char*)malloc(old_len + name_len + 3);
-    if (maybe_name == NULL) {
-        fprintf(stderr, "Failed to allocate memory for maybe_name\n");
-        libqt_free(name);
-        libqt_free(old);
-        q_variant_delete(current);
-        abort();
-    }
-
+    char* maybe_name = NULL;
     const char* joined = name;
-    if (old_len != 0) {
-        snprintf(maybe_name, old_len + name_len + 3, "%s, %s", old, name);
+
+    if (old != NULL && *old != '\0') {
+        size_t total_len = strlen(old) + strlen(name) + 3;
+        maybe_name = (char*)malloc(total_len);
+        if (maybe_name == NULL) {
+            fprintf(stderr, "Failed to allocate memory for maybe_name\n");
+            libqt_free(name);
+            libqt_free(old);
+            q_variant_delete(current);
+            abort();
+        }
+
+        snprintf(maybe_name, total_len, "%s, %s", old, name);
         joined = maybe_name;
     }
 
