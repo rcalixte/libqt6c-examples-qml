@@ -10,8 +10,7 @@ void on_failed(void* engine UNUSED, const void* url UNUSED) {
 int main(int argc, char* argv[]) {
     QGuiApplication* qapp = q_guiapplication_new(&argc, argv);
 
-    bool ok = qrc_rcc_init();
-    if (!ok)
+    if (!qrc_rcc_init())
         fprintf(stderr, "Resource initialization failed!\n");
 
     QQmlApplicationEngine* engine = q_qmlapplicationengine_new();
@@ -20,8 +19,7 @@ int main(int argc, char* argv[]) {
 
     int result = q_guiapplication_exec();
 
-    ok = qrc_rcc_delete();
-    if (!ok)
+    if (!qrc_rcc_delete())
         fprintf(stderr, "Resource deinitialization failed!\n");
 
     q_qmlapplicationengine_delete(engine);
